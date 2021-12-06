@@ -1,0 +1,19 @@
+= Copy db tables to S3 location
+:toc: left
+:icons: font
+
+== *Purpose*
+Copy tables from postgres/ any database using spark to S3 bucket. 
+. The list of tables to be copied from source are stored in a engine table.
+Engine table can be created of the below query 
+SQL query to pull the load status by load date :
+[source%nowrap,sql]
+----
+SELECT
+    table_schema || '.' || table_name AS table_full_name, 'BIG' as table_type
+    ,(pg_table_size('"' || table_schema || '"."' || table_name || '"'))/1024/1024 AS size
+    ,  width_bucket((pg_table_size('"' || table_schema || '"."' || table_name || '"'))/1024, 0, 8075528, 4) as table_group
+FROM information_schema.tables -- order by 3 desc 
+where table_schema = 'public'
+----
+
